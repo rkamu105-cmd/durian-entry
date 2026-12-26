@@ -56,7 +56,7 @@
   .btn.huge{width:100%;padding:18px;font-size:18px;letter-spacing:.5px;margin-top:4px}
   .scard{display:flex;flex-direction:column}.scard>.secfoot{margin-top:auto}
   .secbar{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
-  .secbar .btn{min-height:46px;padding:10px 10px;white-space:nowrap}.secbar .btn.ghost{font-size:12px}.secbar .btn.save{padding:10px 16px;font-size:14px;font-weight:800;letter-spacing:.5px}
+  .secbar .btn{min-height:46px;padding:8px 8px;white-space:normal;line-height:1.2;min-width:0;overflow-wrap:anywhere}.secbar .btn.ghost{font-size:12px}.secbar .btn.save{padding:10px 16px;font-size:14px;font-weight:800;letter-spacing:.5px}
   textarea{width:100%;min-height:84px;padding:10px 12px;border:1px solid #d5dce4;border-radius:6px;font:inherit;font-size:15px;resize:vertical;background:#fff;color:var(--ink)}
   .sbox label{color:var(--muted);font-size:13px;margin-top:8px}
   .kpis{grid-template-columns:repeat(6,1fr)!important}.kpi.w3{grid-column:span 3}.kpi.w2{grid-column:span 2}
@@ -155,7 +155,7 @@
   }
   /* tombol per bagian: kalau kartunya sempit, SIMPAN DATA penuh di atas, Draft & Kosongkan di bawah */
   .scard,#sec_box,#sec_boxjual{container-type:inline-size}
-  @container (max-width:560px){.secbar{display:grid;grid-template-columns:1fr 1fr}.secbar .btn.save{grid-column:1/-1;order:-1}}
+  @container (max-width:560px){.secbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.secbar .btn.save{grid-column:1/-1;order:-1}}
   .top>div:first-child{min-width:0}.top h1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pill{white-space:nowrap}
   /* iPhone/iPad (poni & layar penuh): bar atas tidak tertutup jam/status */
   .top{box-sizing:content-box;padding-top:env(safe-area-inset-top,0px)}
@@ -247,24 +247,24 @@
 
   <div class="card" id="sec_box">
     <p class="sec-title"><span class="dot" style="background:var(--orange)"></span>CATATAN JADI BOX</p>
-    <div class="f3">
+    <div class="f4">
       <div><label>Berat dipakai</label><div class="unit"><input id="x_berat" inputmode="decimal" placeholder="2"><select id="x_unit"><option value="kg">kg</option><option value="g">g</option></select></div></div>
       <div><label>Ukuran box (g)</label><input id="x_size" inputmode="numeric" placeholder="500"></div>
       <div><label>Jumlah buah dipakai</label><input id="x_buah" inputmode="numeric" placeholder="2"></div>
+      <div><label>Box masuk</label><input id="x_qty" inputmode="numeric" placeholder="4"></div>
     </div>
-    <div class="hint" id="x_hint">Isi jumlah box masuk di bagian Box Terjual.</div>
+    <div class="hint" id="x_hint">Box masuk diisi manual dan langsung menambah sisa box.</div>
     <div class="secfoot"><div class="msg" id="msg_box"></div><div class="secbar"><button class="btn ghost" onclick="simpanDraft('box')">💾 Simpan sebagai Draft</button><button class="btn ghost" onclick="kosongkan('box')">✖ Kosongkan isian</button><button class="btn save" id="save_box" onclick="simpanSec('box')">SIMPAN DATA</button></div></div>
   </div>
 
   <div class="card" id="sec_boxjual">
     <p class="sec-title"><span class="dot" style="background:#6b3fd6"></span>BOX TERJUAL</p>
     <div class="f3">
-      <div><label>Masuk (box)</label><input id="k_masuk" inputmode="numeric" placeholder="0"></div>
       <div><label>Keluar (box)</label><input id="k_qty" inputmode="numeric" placeholder="1"></div>
       <div><label>Keterangan</label><input id="k_ket"></div>
       <div><label>Harga jual (Rp/box)</label><input id="k_harga" inputmode="numeric" placeholder="30.000"></div>
     </div>
-    <div class="hint" id="k_hint">Masuk diisi manual: dari packing (Jadi Box) atau box siap jual yang diterima.</div>
+    <div class="hint" id="k_hint">Box masuk diisi di Catatan Jadi Box.</div>
     <div class="secfoot"><div class="msg" id="msg_boxjual"></div><div class="secbar"><button class="btn ghost" onclick="simpanDraft('boxjual')">💾 Simpan sebagai Draft</button><button class="btn ghost" onclick="kosongkan('boxjual')">✖ Kosongkan isian</button><button class="btn save" id="save_boxjual" onclick="simpanSec('boxjual')">SIMPAN DATA</button></div></div>
   </div>
 
@@ -514,8 +514,8 @@ const SEC = {
   keluar: { t: 'Keluar / Terjual', f: ['j_kg', 'j_buah', 'j_harga'], pre: ['j_harga'] },
   berhasil: { t: 'Berhasil', f: ['b_kg', 'b_buah', 'b_harga', 'b_ket'], pre: ['b_harga'] },
   gagal: { t: 'Gagal', f: ['g_kg', 'g_buah', 'g_ket'] },
-  box: { t: 'Jadi Box', f: ['x_berat', 'x_unit', 'x_size', 'x_buah'], pre: ['x_unit'] },
-  boxjual: { t: 'Box Terjual', f: ['k_masuk', 'k_qty', 'k_ket', 'k_harga'], pre: ['k_harga'] },
+  box: { t: 'Jadi Box', f: ['x_berat', 'x_unit', 'x_size', 'x_buah', 'x_qty'], pre: ['x_unit'] },
+  boxjual: { t: 'Box Terjual', f: ['k_qty', 'k_ket', 'k_harga'], pre: ['k_harga'] },
   sisa: { t: 'Sisa stok', f: ['s_ketBuah', 's_ketBox'] }
 };
 const PREFIX = { MASUK: 'MSK', BERHASIL: 'BRH', GAGAL: 'GGL', JADI_BOX: 'PCK', BOX_MASUK: 'BXM', BOX_KELUAR: 'BOX', JUAL_CURAH: 'JUAL', SISA: 'SISA' };
@@ -553,14 +553,14 @@ function buildSec(k) {
     if (!(g > 0)) err.push('Isi berat timbang (kg).'); if (isNaN(b)) err.push('Isi jumlah buah (0 jika bukan buah utuh).');
     E({ action: 'GAGAL', g, buah: b || 0, ket: $('g_ket').value.trim() });
   } else if (k === 'box') {
-    const g = boxGram(), size = numRp($('x_size').value), b = numRp($('x_buah').value);
+    const g = boxGram(), size = numRp($('x_size').value), b = numRp($('x_buah').value), q = blank('x_qty') ? 0 : numRp($('x_qty').value);
     if (!(g > 0)) err.push('Isi berat dipakai.'); if (!(size > 0)) err.push('Isi ukuran box (g).'); if (isNaN(b)) err.push('Isi jumlah buah dipakai (0 jika daging bulk).');
-    E({ action: 'JADI_BOX', g, boxSize: size, boxQty: 0, buah: b || 0 });
+    if (!(q >= 0) || !Number.isInteger(q)) err.push('Box masuk harus angka bulat (boleh 0).');
+    E({ action: 'JADI_BOX', g, boxSize: size, boxQty: q, buah: b || 0 }); // box masuk diisi manual
   } else if (k === 'boxjual') {
-    const qm = blank('k_masuk') ? 0 : numRp($('k_masuk').value), qk = blank('k_qty') ? 0 : numRp($('k_qty').value), h = numRp($('k_harga').value), note = $('k_ket').value.trim();
-    if (isNaN(qm) || isNaN(qk) || !(qm > 0 || qk > 0)) err.push('Isi jumlah box Masuk dan/atau Keluar.');
+    const qk = blank('k_qty') ? 0 : numRp($('k_qty').value), h = numRp($('k_harga').value), note = $('k_ket').value.trim();
+    if (!(qk > 0) || !Number.isInteger(qk)) err.push('Isi jumlah box keluar.');
     if (qk > 0 && !(h > 0)) err.push('Isi harga jual per box.');
-    if (qm > 0) E({ action: 'BOX_MASUK', boxQty: qm, boxSize: lastBoxSize(), ket: note || 'Box diterima' });
     if (qk > 0) E({ action: 'BOX_KELUAR', boxQty: qk, ket: 'TERJUAL', harga: h, note });
   }
   return { ev, err };
@@ -577,9 +577,8 @@ function updateInput() {
   $('sisaBox').textContent = nf.format(cur.boxN) + ' box'; $('sisaBoxKg').textContent = Engine.fmtKg(cur.boxG) + ' kg isi bersih';
   $('metaSisa').innerHTML = `Stok ${jn} sekarang: <b>${nf.format(cur.buah)} buah · ${nf.format(cur.boxN)} box</b>`;
   const g = boxGram(), size = numRp($('x_size').value);
-  $('x_hint').textContent = g > 0 && size > 0 ? `Perkiraan ${Math.floor(g / size)} box × ${size} g. Isi jumlah box masuk di bagian Box Terjual.` : 'Isi jumlah box masuk di bagian Box Terjual.';
-  const ls = lastBoxSize();
-  $('k_hint').textContent = 'Masuk diisi manual: dari packing (Jadi Box) atau box siap jual yang diterima.' + (ls ? ` Ukuran box ikut Jadi Box terakhir (${nf.format(ls)} g).` : '');
+  $('x_hint').textContent = g > 0 && size > 0 ? `Perkiraan maksimal ${Math.floor(g / size)} box × ${size} g. Box masuk diisi manual.` : 'Box masuk diisi manual dan langsung menambah sisa box.';
+  $('k_hint').textContent = `Box masuk diisi di Catatan Jadi Box. Sisa box sekarang: ${nf.format(cur.boxN)} box.`;
   const t = localDate(), ada = DB.events.some(e => e.action === 'SISA' && !Engine.OFF(e) && e.jenis === jenis && e.tanggal === t);
   $('sisaHint').textContent = `Sisa dihitung otomatis dari data yang sudah disimpan. Satu catatan sisa per jenis per tanggal${ada ? ` — catatan sisa ${jn} hari ini sudah ada, SIMPAN DATA akan memperbaruinya.` : '.'}`;
 }
@@ -595,12 +594,12 @@ function simpanSec(k) {
   const { ev, err } = buildSec(k);
   if (err.length) return msg('msg_' + k, 'err', '❌ ' + err.join('<br>'));
   const { errs } = simulate(ev);
-  if (errs.length) return msg('msg_' + k, 'err', '❌ Tidak disimpan: ' + errs.join('<br>'));
+  if (errs.length) return msg('msg_' + k, 'err', '❌ Tidak disimpan: ' + errs.join('<br>') + (/sisa stok 0 kg|sisa buah \(0\)/.test(errs.join()) ? '<br>Stok diambil dari bagian <b>BERHASIL</b>. Simpan Berhasil dulu (Masuk hanya catatan).' : ''));
   saving = true; $('save_' + k).disabled = true; setTimeout(() => { saving = false; $('save_' + k).disabled = false; }, 800);
   const at = nowIso(), reqKey = 'R' + Date.now();
   ev.forEach(e => { e.id = newId(PREFIX[e.action]); e.reqKey = reqKey; e.status = 'AKTIF'; e.createdAt = at; e.updatedAt = at; DB.events.push(e); });
   if (k === 'berhasil' && $('b_harga').value) DB.settings.harga[jenis] = Object.assign({}, DB.settings.harga[jenis], { kg: numRp($('b_harga').value) });
-  const s = calc().J[jenis];
+  ver++; const s = calc().J[jenis]; // ver++: hitung ulang dengan data yang baru disimpan
   selesai(k, `✅ Tersimpan: ${ev.map(e => LABEL[e.action]).join(' + ')}. Sisa sekarang <b>${nf.format(s.buah)} buah · ${nf.format(s.boxN)} box</b>.`);
 }
 // Catatan sisa: angka dihitung otomatis; satu catatan per jenis per tanggal (simpan ulang = perbarui, tidak dobel)
@@ -673,10 +672,11 @@ function renderDash() {
   const kgC = k => sm => Engine.fmtKg(sm(s => s.cur[k])) + ' kg', nC = (k, u) => sm => nf.format(sm(s => s.cur[k])) + ' ' + u;
   $('kpis').innerHTML = [
     K('Durian masuk', 'w3', [[kgC('inG'), 'Kg'], [nC('inBuah', 'buah'), 'Jumlah']], s => s.inBuah),
-    K('Durian keluar / terjual', 'w3', [[kgC('jualG'), 'Kg'], [nC('jualBuah', 'buah'), 'Jumlah']], s => s.jualBuah, `+ ${nf.format(sum(s => s.cur.boxJual))} box terjual`),
-    K('Berhasil', 'w2', [[kgC('masukG'), 'Kg'], [nC('masukBuah', 'buah'), 'Jumlah']], s => s.masukBuah),
-    K('Gagal', 'w2', [[kgC('gagalG'), 'Kg'], [nC('gagalBuah', 'buah'), 'Jumlah']], s => s.gagalBuah),
-    K('Jadi box / box', 'w2', [[kgC('packG'), 'Kg dipakai'], [nC('boxMasuk', 'box'), 'Box masuk']], s => s.boxMasuk)
+    K('Durian keluar / terjual', 'w3', [[kgC('jualG'), 'Kg'], [nC('jualBuah', 'buah'), 'Jumlah']], s => s.jualBuah),
+    K('Berhasil', 'w3', [[kgC('masukG'), 'Kg'], [nC('masukBuah', 'buah'), 'Jumlah']], s => s.masukBuah),
+    K('Gagal', 'w3', [[kgC('gagalG'), 'Kg'], [nC('gagalBuah', 'buah'), 'Jumlah']], s => s.gagalBuah),
+    K('Jadi box', 'w3', [[kgC('packG'), 'Kg dipakai'], [nC('packBuah', 'buah'), 'Buah dipakai'], [nC('boxMasuk', 'box'), 'Box masuk']], s => s.boxMasuk),
+    K('Box terjual', 'w3', [[nC('boxJual', 'box'), 'Box terjual'], [sm => nf.format(sum(s => s.boxN)) + ' box', 'Sisa box sekarang']], s => s.boxJual)
   ].join('');
   $('f_tglL').textContent = periode === 'hari' ? 'Tanggal' : 'Bulan (pilih tanggal mana saja di bulan itu)';
 }
